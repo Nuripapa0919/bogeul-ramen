@@ -1,0 +1,23 @@
+{
+  "name": "보글보글 라면가게",
+  "short_name": "보글보글 라면",
+  "description": "16-Bit 도트 오픈키친 라면 타이쿤 게임",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#170c06",
+  "theme_color": "#170c06",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

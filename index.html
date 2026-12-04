@@ -336,7 +336,7 @@
                 1회차 도전
               </div>
               <div class="absolute bottom-2 right-2 px-1.5 py-0.5 bg-[#1c0c04]/85 border border-amber-300/80 text-amber-200 text-[11px] font-bold">
-                iPad v1.9
+                iPad v1.10
               </div>
             </div>
             <div class="text-center">
@@ -970,6 +970,31 @@
             clearInterval(this.bgmTimer);
             this.bgmTimer = null;
           }
+        },
+        unlock() {
+          this.init();
+          if (!this.ctx) return false;
+          if (this.ctx.state !== 'running') {
+            try {
+              const silent = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+              const src = this.ctx.createBufferSource();
+              src.buffer = silent;
+              src.connect(this.ctx.destination);
+              src.start(0);
+            } catch (e) {}
+            this.ctx.resume().then(() => {
+              if (!this.bgmRunning && !this.muted) this.startBGM();
+            }).catch(() => {});
+          }
+          if (!this.bgmRunning && !this.muted) {
+            this.startBGM();
+          }
+          return this.ctx.state === 'running';
+        },
+        uiTap() {
+          this.unlock();
+          if (this.muted || !this.ctx) return;
+          this.playTone(540, 0.042, 'triangle', 0.055, 0, 680);
         },
         // ---------- Clean, Click-Free Kitchen & Dining Foley ----------
         igniteBurner(delay = 0) {
@@ -3991,11 +4016,13 @@
       });
 
       document.getElementById('gender-male').addEventListener('click', () => {
+        SoundFX.uiTap();
         meta.characterGender = 'male';
         saveMeta();
         applyCharacterGenderImages();
       });
       document.getElementById('gender-female').addEventListener('click', () => {
+        SoundFX.uiTap();
         meta.characterGender = 'female';
         saveMeta();
         applyCharacterGenderImages();
@@ -4017,11 +4044,11 @@
         overlayCodex.classList.remove('hidden');
       }
 
-      document.getElementById('btn-open-codex').addEventListener('click', () => openCodex('ach'));
+      document.getElementById('btn-open-codex').addEventListener('click', () => { SoundFX.uiTap(); openCodex('ach'); });
       document.getElementById('btn-result-codex').addEventListener('click', () => openCodex('ach'));
-      document.getElementById('btn-close-codex').addEventListener('click', () => overlayCodex.classList.add('hidden'));
-      tabAchBtn.addEventListener('click', () => openCodex('ach'));
-      tabTopBtn.addEventListener('click', () => openCodex('top'));
+      document.getElementById('btn-close-codex').addEventListener('click', () => { SoundFX.uiTap(); overlayCodex.classList.add('hidden'); });
+      tabAchBtn.addEventListener('click', () => { SoundFX.uiTap(); openCodex('ach'); });
+      tabTopBtn.addEventListener('click', () => { SoundFX.uiTap(); openCodex('top'); });
 
       document.addEventListener('visibilitychange', () => {
         if (!SoundFX.ctx) return;
@@ -4033,6 +4060,7 @@
       });
 
       diffNormalBtn.addEventListener('click', () => {
+        SoundFX.uiTap();
         state.difficulty = 'normal';
         diffNormalBtn.classList.add('active');
         diffSpicyBtn.classList.remove('active');
@@ -4041,6 +4069,7 @@
       });
 
       diffSpicyBtn.addEventListener('click', () => {
+        SoundFX.uiTap();
         state.difficulty = 'spicy';
         diffSpicyBtn.classList.add('active');
         diffNormalBtn.classList.remove('active');
@@ -4231,11 +4260,16 @@
       });
 
       function unlockAudioImmediately() {
-        SoundFX.init();
+        const running = SoundFX.unlock();
+        if (running) {
+          ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'].forEach(ev => {
+            document.removeEventListener(ev, unlockAudioImmediately, true);
+          });
+        }
       }
-      window.addEventListener('pointerdown', unlockAudioImmediately, { once: true });
-      window.addEventListener('touchstart', unlockAudioImmediately, { once: true, passive: true });
-      window.addEventListener('touchend', unlockAudioImmediately, { once: true, passive: true });
+      ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'].forEach(ev => {
+        document.addEventListener(ev, unlockAudioImmediately, { capture: true, passive: true });
+      });
       document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && SoundFX.ctx && SoundFX.ctx.state === 'suspended') {
@@ -4247,7 +4281,7 @@
       window.onload = () => {
         preloadCanvasImages();
         loadMeta();
-        SoundFX.init();
+        SoundFX.unlock();
         state.targetGoal = getMinAllowedGoal();
         state.pots = [createPot(0), createPot(1), createPot(2), createPot(3)];
         initAllSeats();

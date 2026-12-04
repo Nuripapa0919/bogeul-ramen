@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="manifest" href="./manifest.json" />
-  <title>보글보글 라면가게 — 16-Bit 도트 오픈키친 타이쿤</title>
+  <title>보글보글 라면가게 (iPad 터치 에디션)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     @import url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css');
@@ -45,6 +45,7 @@
       position: fixed;
       inset: 0;
       -webkit-touch-callout: none;
+      touch-action: manipulation;
     }
 
     #game-shell {
@@ -60,37 +61,37 @@
       padding-right: env(safe-area-inset-right, 0px);
     }
 
-    #ios-rotate-tip {
+    #ipad-rotate-tip {
       display: none;
       position: fixed;
       left: 50%;
-      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       transform: translateX(-50%);
       z-index: 9999;
       background: rgba(24, 12, 6, 0.94);
       border: 2px solid #f5c056;
       border-radius: 12px;
-      padding: 8px 12px;
+      padding: 10px 16px;
       color: #fff3d6;
-      font-size: 12px;
+      font-size: 13px;
       align-items: center;
-      gap: 10px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      gap: 12px;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
       max-width: calc(100vw - 24px);
     }
-    #ios-rotate-tip button {
+    #ipad-rotate-tip button {
       background: #f5c056;
       color: #241005;
       border: none;
-      border-radius: 6px;
-      padding: 4px 8px;
+      border-radius: 8px;
+      padding: 6px 12px;
       font-weight: 700;
-      font-size: 11px;
+      font-size: 12px;
       cursor: pointer;
       white-space: nowrap;
     }
-    @media (orientation: portrait) and (max-width: 680px) {
-      #ios-rotate-tip:not(.dismissed) {
+    @media (orientation: portrait) {
+      #ipad-rotate-tip:not(.dismissed) {
         display: flex;
       }
     }
@@ -420,11 +421,11 @@
         <div class="modal-card pixel-panel text-[#3d2110] text-center">
           <h2 id="pause-title" class="text-2xl font-bold text-orange-800 mb-2">⏸ 잠시 쉬는 시간</h2>
           <div class="pixel-subbox p-3 text-left text-xs sm:text-sm space-y-1.5 mb-4">
-            <p><strong>• 냄비 올리기 & 재료 투하:</strong> 마우스로 빈 화구를 <strong>클릭</strong>해 냄비를 올리고, <kbd class="px-1 bg-amber-200 border border-amber-700">1~7</kbd>로 재료를 고른 뒤 냄비를 클릭해 넣으세요!</p>
+            <p><strong>• 냄비 올리기 & 재료 넣기:</strong> 빈 화구의 <strong>[+ 냄비 올리기]</strong>를 탭하고, 하단 재료를 <strong>탭해서 선택한 뒤 냄비를 연속 탭</strong>하거나 재료를 냄비로 바로 드래그하세요!</p>
             <p><strong>• 기본 라면 (1,000원):</strong> <strong>물 + 면 + 스프</strong>만 넣고 초록 끓는 구간에 서빙하면 완벽 기본 라면!</p>
             <p><strong>• 특별 주문 보너스:</strong> 손님 앞의 큰 주문표에 적힌 토핑(계란·파·추가 토핑)을 <strong>타이밍 상관없이 언제든</strong> 넣어 맞추면 큰 보너스 매출!</p>
             <p><strong>• 물 졸음 주의:</strong> 물을 부은 뒤 6.5초 안에 면·스프를 넣지 않으면 물이 다 졸아 냄비가 망가집니다(-300원 & 새 냄비 필요).</p>
-            <p><strong>• 즉시 서빙:</strong> 재료가 선택된 상태에서도 <kbd class="px-1 bg-amber-200 border border-amber-700">Q/W/E/R</kbd>을 누르면 1~4번 냄비가 바로 서빙됩니다! (드래그·[서빙] 버튼·우클릭도 가능)</p>
+            <p><strong>• 빠른 터치 서빙:</strong> 냄비 아래 큰 <strong>[🔥 서빙하기]</strong> 버튼을 탭하거나, 냄비를 손가락으로 <strong>위로 쓱 스와이프</strong>하면 재료 선택 중에도 즉시 서빙됩니다!</p>
           </div>
           <div class="flex gap-2">
             <button id="btn-resume" type="button" class="pixel-btn-primary flex-1 py-2.5 text-base font-bold">계속 끓이기</button>
@@ -497,11 +498,11 @@
     </main>
 
     <!-- Bottom Fast-Control Status Bar -->
-    <footer class="shrink-0 bg-[#220e05] text-amber-100 px-3 py-1.5 border-t-4 border-[#120702] flex items-center justify-between gap-2 text-xs">
-      <div id="status-tip" class="truncate">⌨️ 1~7 재료 선택 → 마우스 클릭(화구 냄비 올리기·재료 투하) | Q/W/E/R 바로 서빙!</div>
+    <footer class="shrink-0 bg-[#220e05] text-amber-100 px-3 py-2 border-t-4 border-[#120702] flex items-center justify-between gap-2 text-xs sm:text-sm">
+      <div id="status-tip" class="truncate">👆 빈 화구 탭(냄비 올리기) · 재료 탭 후 냄비 연속 탭 · [서빙하기] 또는 위로 스와이프!</div>
       <div class="shrink-0 flex items-center gap-2">
-        <span id="selected-badge" class="px-2 py-0.5 bg-purple-900 border border-purple-400 text-purple-100 font-bold">QWER 바로 서빙</span>
-        <button id="btn-clear-sel" type="button" class="hidden px-2 py-0.5 bg-rose-700 hover:bg-rose-600 text-white font-bold border border-rose-300">해제(Esc)</button>
+        <span id="selected-badge" class="px-2.5 py-1 bg-purple-900 border border-purple-400 text-purple-100 font-bold">👆 터치 서빙 대기</span>
+        <button id="btn-clear-sel" type="button" class="hidden px-3 py-1 bg-rose-700 active:bg-rose-600 text-white font-bold border-2 border-rose-300 rounded">선택 해제</button>
       </div>
     </footer>
   </div>
@@ -1363,12 +1364,12 @@
 
         const currentIngs = getCurrentIngredients();
         if (!state.selectedTool) {
-          selectedBadge.textContent = 'QWER 바로 서빙';
+          selectedBadge.textContent = '👆 터치 서빙 대기';
           selectedBadge.className = 'px-2 py-0.5 bg-purple-900 border border-purple-400 text-purple-100 font-bold';
           btnClearSel.classList.add('hidden');
         } else if (state.selectedTool.type === 'ingredient') {
           const ing = currentIngs.find(i => i.id === state.selectedTool.id);
-          selectedBadge.textContent = `선택 재료: ${ing ? ing.short : ''} (클릭 투하)`;
+          selectedBadge.textContent = `선택: ${ing ? ing.short : ''} (냄비 탭!)`;
           selectedBadge.className = 'px-2 py-0.5 bg-orange-800 border border-amber-400 text-amber-100 font-bold';
           btnClearSel.classList.remove('hidden');
         }
@@ -1389,24 +1390,23 @@
         state.layout.w = w;
         state.layout.h = h;
 
-        // Reserve clean bottom strip for ingredients prep tray, fit 16:9 scene cleanly above so ALL 4 burners stay in 1 horizontal row!
-        const ingBarH = Math.min(92, Math.max(72, h * 0.145));
-        const stageAvailH = Math.max(240, h - ingBarH + 14);
+        // iPad / Tablet Touch Layout: generous bottom ingredient bar + guaranteed clearance for cook gauge & big touch serve buttons!
+        const ingBarH = Math.min(132, Math.max(104, h * 0.165));
+        const stageAvailH = Math.max(260, h - ingBarH - 4);
         const sceneAspect = 1376 / 768;
 
         let sceneW = w;
         let sceneH = w / sceneAspect;
-        if (sceneH > stageAvailH * 1.06) {
-          sceneH = stageAvailH * 1.04;
+        if (sceneH > stageAvailH * 1.02) {
+          sceneH = stageAvailH * 1.01;
           sceneW = sceneH * sceneAspect;
-          // If still slightly narrower than w, widen gently up to w so edges feel full
-          if (sceneW < w && w / sceneAspect <= stageAvailH * 1.18) {
+          if (sceneW < w && w / sceneAspect <= stageAvailH * 1.10) {
             sceneW = w;
             sceneH = w / sceneAspect;
           }
         }
         const sceneX = (w - sceneW) / 2;
-        const sceneY = Math.max(0, (stageAvailH - sceneH) * 0.4);
+        const sceneY = Math.max(0, (stageAvailH - sceneH) * 0.35);
         state.layout.scene = { x: sceneX, y: sceneY, w: sceneW, h: sceneH };
 
         // Wooden Counter Partition Ledge (테이블 가림막 선반) in scene coordinates
@@ -1417,25 +1417,30 @@
           h: sceneH * 0.11
         };
 
-        // Strict 1x4 horizontal row of pots locked directly onto the 4 cast-iron gas grates!
-        const potW = Math.min(sceneW * 0.215, sceneH * 0.36);
+        // Strict 1x4 horizontal row of pots locked onto the 4 cast-iron gas grates
+        const potW = Math.min(sceneW * 0.215, sceneH * 0.35);
         const potH = potW * 0.74;
+        // Ensure gauge (15px) + gap (5px) + large touch serve button (36px) always clear the ingredient rail cleanly
+        const ingRailY = h - ingBarH - 2;
+        const rawPotY = sceneY + sceneH * BURNER_UV[0].v;
+        const maxPotY = ingRailY - potH * 0.25 - 64;
+        const potYShift = rawPotY > maxPotY ? (maxPotY - rawPotY) : 0;
         state.layout.pots = BURNER_UV.map(uv => ({
           x: sceneX + sceneW * uv.u,
-          y: sceneY + sceneH * uv.v,
+          y: sceneY + sceneH * uv.v + potYShift,
           w: potW,
           h: potH,
-          r: potW * 0.46
+          r: potW * 0.48
         }));
 
-        // Bottom Prep Trays for ingredients 1..7
+        // Large Tablet-Friendly Bottom Prep Trays for ingredients
         const currentIngs = getCurrentIngredients();
         const count = currentIngs.length;
-        const ingAreaW = Math.min(840, w - 16);
+        const ingAreaW = Math.min(1080, w - 20);
         const ingStartX = (w - ingAreaW) / 2;
-        const slotGap = w < 640 ? 4 : 9;
+        const slotGap = w < 640 ? 6 : 12;
         const slotW = (ingAreaW - slotGap * (count - 1)) / count;
-        const slotH = ingBarH - 10;
+        const slotH = ingBarH - 12;
         const slotY = h - slotH - 6;
 
         state.layout.ingredients = currentIngs.map((ing, idx) => ({
@@ -1680,7 +1685,7 @@
         };
 
         overlayDayIntro.classList.add('hidden');
-        statusTip.textContent = '⌨️ 1~7 재료 선택 → 마우스 클릭(화구 냄비 올리기·재료 투하) | Q/W/E/R 바로 서빙!';
+        statusTip.textContent = '👆 빈 화구 탭(냄비 올리기) · 재료 탭 후 냄비 연속 탭 · [서빙하기] 또는 위로 스와이프!';
         computeLayout();
         updateHUD();
         state.lastTs = performance.now();
@@ -1813,7 +1818,7 @@
           headline.textContent = '넌 설거지나 해!';
           storyEl.textContent = reason === 'no_pots'
             ? '모든 냄비를 다 태워버려 주방이 아수라장이 되었습니다... 사장님의 깊은 한숨과 함께 설거지 지옥에 당첨되었습니다.'
-            : `3일 총 매출 ${state.totalMoney.toLocaleString('ko-KR')}원으로 목표(${state.targetGoal.toLocaleString('ko-KR')}원)에 ${(state.targetGoal - state.totalMoney).toLocaleString('ko-KR')}원 부족했습니다. 2~3일차 신메뉴 토핑과 QWER 고속 서빙을 활용해 다시 도전해 보세요!`;
+            : `3일 총 매출 ${state.totalMoney.toLocaleString('ko-KR')}원으로 목표(${state.targetGoal.toLocaleString('ko-KR')}원)에 ${(state.targetGoal - state.totalMoney).toLocaleString('ko-KR')}원 부족했습니다. 2~3일차 신메뉴 토핑과 빠른 터치·스와이프 서빙을 활용해 다시 도전해 보세요!`;
           SoundFX.failBeethoven();
         }
 
@@ -1844,7 +1849,7 @@
       function togglePause(isHelp = false) {
         if (state.phase === 'playing') {
           state.phase = 'paused';
-          document.getElementById('pause-title').textContent = isHelp ? '🍜 조리 가이드 & 초고속 단축키' : '⏸ 잠시 쉬는 시간';
+          document.getElementById('pause-title').textContent = isHelp ? '🍜 아이패드 터치 조리 가이드' : '⏸ 잠시 쉬는 시간';
           overlayPause.classList.remove('hidden');
         } else if (state.phase === 'paused') {
           state.phase = 'playing';
@@ -2045,7 +2050,7 @@
         const hasAnything = pot.hasWater || pot.hasNoodle || pot.hasSoup || pot.hasEgg || pot.hasOnion || Object.keys(pot.toppings).length > 0;
         if (!hasAnything && !pot.burnt) {
           const pos = state.layout.pots[potIdx];
-          spawnPopup(pos.x, pos.y - 26, '빈 냄비예요! (1~7 재료 선택)', '#fde047');
+          spawnPopup(pos.x, pos.y - 26, '빈 냄비예요! 아래 재료를 선택하세요', '#fde047');
           SoundFX.trash();
           return;
         }
@@ -2688,17 +2693,17 @@
         if (!pot.placed) {
           pos.serveBtn = null;
           ctx.save();
-          const btnW = Math.max(96, Math.round(w * 0.72));
-          const btnH = 26;
+          const btnW = Math.max(114, Math.round(w * 0.82));
+          const btnH = 38;
           const bx = Math.round(x - btnW / 2);
           const by = Math.round(y - btnH / 2);
-          pxRect(bx + 2, by + 2, btnW, btnH, 'rgba(0,0,0,0.45)');
-          pxRect(bx, by, btnW, btnH, '#451a03', '#facc15', 2);
+          pxRect(bx + 3, by + 3, btnW, btnH, 'rgba(0,0,0,0.48)');
+          pxRect(bx, by, btnW, btnH, '#451a03', '#facc15', 3);
           ctx.fillStyle = '#fef08a';
-          ctx.font = 'bold 11px "Galmuri11", sans-serif';
+          ctx.font = 'bold 13px "Galmuri11", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('+ 냄비 올리기 (클릭)', x, y);
+          ctx.fillText('+ 냄비 올리기', x, y);
           ctx.restore();
           return;
         }
@@ -2713,67 +2718,104 @@
 
         drawPotSpriteAt(pot, x + pot.shake, y, w, h, keyLabel);
 
-
-        // 2. Crisp Pixel Cook Meter & Status Prompt directly beneath the pot on the stainless stove front
+        // 2. Fixed & Crystal-Clear Pixel Cook Gauge + Large Touch Serve Button
+        ctx.save();
         const { boilStart, overStart } = getBoilThresholds();
         const barY = Math.round(y + h * 0.25);
 
         if (pot.hasWater && !pot.burnt) {
-          const bw = Math.round(w * 0.84);
-          const bh = 11;
+          const bw = Math.max(104, Math.round(w * 0.86));
+          const bh = 15;
           const bx = Math.round(x - bw / 2);
+          const innerX = bx + 2;
+          const innerY = barY + 2;
+          const innerW = bw - 4;
+          const innerH = bh - 4;
 
-          pxRect(bx, barY, bw, bh, '#0f172a', '#e2e8f0', 2);
-          const gx = bx + 2 + Math.round((bw - 4) * (boilStart / 100));
-          const gw = Math.round((bw - 4) * ((overStart - boilStart) / 100));
-          ctx.fillStyle = 'rgba(34, 197, 94, 0.42)';
-          ctx.fillRect(gx, barY + 2, gw, bh - 4);
+          // Base dark track with crisp border
+          pxRect(bx + 1, barY + 2, bw, bh, 'rgba(0,0,0,0.45)');
+          pxRect(bx, barY, bw, bh, '#0f172a', '#f8fafc', 2);
 
-          const fillW = Math.max(0, Math.round((bw - 4) * Math.min(1, pot.heat / 100)));
+          // Distinct background zones: boiling sweet-spot (subtle emerald) & overcook danger zone (subtle crimson)
+          const gx = innerX + Math.round(innerW * (boilStart / 100));
+          const ox = innerX + Math.round(innerW * (overStart / 100));
+          ctx.fillStyle = 'rgba(34, 197, 94, 0.22)';
+          ctx.fillRect(gx, innerY, Math.max(0, ox - gx), innerH);
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+          ctx.fillRect(ox, innerY, Math.max(0, innerX + innerW - ox), innerH);
+
+          // Active heat progress fill
+          const clampedHeat = Math.max(0, Math.min(100, pot.heat));
+          const fillW = Math.round(innerW * (clampedHeat / 100));
           ctx.fillStyle = stage === 'warming' ? '#38bdf8' : stage === 'boiling' ? '#22c55e' : '#ef4444';
-          ctx.fillRect(bx + 2, barY + 2, fillW, bh - 4);
+          if (fillW > 0) {
+            ctx.fillRect(innerX, innerY, fillW, innerH);
+            // Subtle top highlight stripe for 16-bit depth
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+            ctx.fillRect(innerX, innerY, fillW, 3);
+          }
 
-          // Clickable [서빙] button right below the cook meter (works anytime, even with ingredient selected!)
-          const sbW = Math.max(76, Math.round(w * 0.64));
-          const sbH = 20;
+          // Sharp zone boundary tick marks so boiling fill NEVER blurs into the green target zone
+          ctx.fillStyle = '#fef08a';
+          ctx.fillRect(gx - 1, innerY, 2, innerH);
+          ctx.fillStyle = '#fca5a5';
+          ctx.fillRect(ox - 1, innerY, 2, innerH);
+
+          // Bright white current-position pointer needle
+          if (fillW > 1) {
+            const headX = Math.min(innerX + innerW - 3, innerX + fillW - 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(headX, innerY - 1, 3, innerH + 2);
+          }
+
+          // Large iPad-friendly [서빙하기] button right below the cook meter
+          const sbW = Math.max(108, Math.round(w * 0.82));
+          const sbH = 36;
           const sbX = Math.round(x - sbW / 2);
-          const sbY = barY + bh + 4;
+          const sbY = barY + bh + 6;
           pos.serveBtn = { x: sbX, y: sbY, w: sbW, h: sbH };
 
-          const btnBg = stage === 'boiling' ? '#16a34a' : stage === 'overcooked' ? '#dc2626' : '#475569';
-          const btnBorder = stage === 'boiling' ? '#fef08a' : stage === 'overcooked' ? '#fecaca' : '#cbd5e1';
+          const isWaterOnlyWarn = pot.hasWater && (!pot.hasNoodle || !pot.hasSoup) && pot.waterOnlyTimer > 1.8;
+          const remainSec = Math.max(0, WATER_ONLY_LIMIT - pot.waterOnlyTimer).toFixed(1);
+          const btnBg = isWaterOnlyWarn ? '#b91c1c' : stage === 'boiling' ? '#16a34a' : stage === 'overcooked' ? '#dc2626' : '#475569';
+          const btnBorder = isWaterOnlyWarn ? '#fde047' : stage === 'boiling' ? '#fef08a' : stage === 'overcooked' ? '#fecaca' : '#cbd5e1';
+
+          pxRect(sbX + 2, sbY + 2, sbW, sbH, 'rgba(0,0,0,0.45)');
           pxRect(sbX, sbY, sbW, sbH, btnBg, btnBorder, 2);
-          ctx.font = 'bold 10px "Galmuri11", sans-serif';
+          ctx.font = 'bold 13px "Galmuri11", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillStyle = '#ffffff';
-          const isWaterOnlyWarn = pot.hasWater && (!pot.hasNoodle || !pot.hasSoup) && pot.waterOnlyTimer > 1.8;
-          const remainSec = Math.max(0, WATER_ONLY_LIMIT - pot.waterOnlyTimer).toFixed(1);
           const lbl = isWaterOnlyWarn
-            ? `⚠️ 물 졸음 ${remainSec}초!`
+            ? `⚠️ 졸음 ${remainSec}초!`
             : stage === 'boiling'
-              ? `🔥 서빙 [${serveKeyLabel}]`
+              ? '🔥 서빙하기'
               : stage === 'overcooked'
-                ? `⚠️ 서빙! [${serveKeyLabel}]`
-                : `서빙 [${serveKeyLabel}]`;
+                ? '⚠️ 빨리 서빙!'
+                : '서빙하기';
           ctx.fillText(lbl, x, sbY + sbH / 2);
         } else if (pot.burnt) {
-          pos.serveBtn = null;
-          ctx.font = 'bold 10px "Galmuri11", sans-serif';
+          const sbW = Math.max(108, Math.round(w * 0.80));
+          const sbH = 36;
+          const sbX = Math.round(x - sbW / 2);
+          const sbY = barY + 6;
+          pos.serveBtn = { x: sbX, y: sbY, w: sbW, h: sbH, isDiscard: true };
+          pxRect(sbX + 2, sbY + 2, sbW, sbH, 'rgba(0,0,0,0.45)');
+          pxRect(sbX, sbY, sbW, sbH, '#991b1b', '#fca5a5', 2);
+          ctx.font = 'bold 13px "Galmuri11", sans-serif';
           ctx.textAlign = 'center';
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = '#0f172a';
-          ctx.strokeText(`[${keyLabel}] 눌러 교체!`, x, barY + 14);
-          ctx.fillStyle = '#fca5a5';
-          ctx.fillText(`[${keyLabel}] 눌러 교체!`, x, barY + 14);
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText('🗑️ 냄비 교체', x, sbY + sbH / 2);
         } else {
           pos.serveBtn = null;
           const tags = [];
           if (pot.hasNoodle) tags.push('면✓');
           if (pot.hasSoup) tags.push('스프✓');
           if (tags.length > 0) {
-            ctx.font = 'bold 10px "Galmuri11", sans-serif';
+            ctx.font = 'bold 12px "Galmuri11", sans-serif';
             ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
             ctx.lineWidth = 3;
             ctx.strokeStyle = '#0f172a';
             const tStr = tags.join(' ') + ' → 물!';
@@ -2782,6 +2824,7 @@
             ctx.fillText(tStr, x, barY + 14);
           }
         }
+        ctx.restore();
       }
 
       function drawPotSpriteAt(pot, x, y, w, h, keyLabel) {
@@ -2804,12 +2847,12 @@
         const sprite = IMG_CACHE[spriteKey];
         ctx.save();
 
-        // Boiling green-gold aura ring around pot base
+        // Boiling green-gold aura ring tightly hugging pot base (kept strictly above cook gauge at y + h * 0.25)
         if (stage === 'boiling' && !pot.burnt) {
-          ctx.strokeStyle = 'rgba(74, 222, 128, 0.9)';
+          ctx.strokeStyle = 'rgba(74, 222, 128, 0.88)';
           ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.ellipse(x, y + h * 0.14, w * 0.45, h * 0.24, 0, 0, Math.PI * 2);
+          ctx.ellipse(x, y + h * 0.04, w * 0.42, h * 0.14, 0, 0, Math.PI * 2);
           ctx.stroke();
         }
 
@@ -2863,14 +2906,14 @@
           ctx.fill();
         }
 
-        // Crisp Keycap Badge [Q] / [W] / [E] / [R] at top-left of pot
-        const badgeBg = '#7e22ce';
+        // Clean Burner Slot Number (1~4) for Touch Edition (no keyboard letters)
+        const badgeBg = stage === 'boiling' ? '#15803d' : stage === 'overcooked' ? '#b91c1c' : '#581c87';
         pxRect(drawX + 4, drawY + 2, 22, 22, badgeBg, '#fef08a', 2);
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 12px "Galmuri11", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(keyLabel, drawX + 15, drawY + 13);
+        ctx.fillText(String(pot.index + 1), drawX + 15, drawY + 13);
 
         ctx.restore();
       }
@@ -2912,27 +2955,30 @@
           );
           pxRect(slot.x + 3, slot.y + liftY + 3, slot.w - 6, 4, 'rgba(255,255,255,0.65)');
 
-          pxRect(slot.x + 5, slot.y + liftY + 5, 16, 16, isSelected ? '#ea580c' : '#451a03', '#fde68a', 1);
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 10px "Galmuri11", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(ing.key, slot.x + 13, slot.y + liftY + 13);
+          if (isSelected) {
+            ctx.fillStyle = '#ea580c';
+            ctx.font = 'bold 10px "Galmuri11", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('✓ 선택', slot.x + 7, slot.y + liftY + 13);
+          }
 
           if (ing.premium) {
             ctx.fillStyle = '#c2410c';
-            ctx.font = 'bold 9px "Galmuri11", sans-serif';
+            ctx.font = 'bold 11px "Galmuri11", sans-serif';
             ctx.textAlign = 'right';
-            ctx.fillText(`+${ing.bonus}`, slot.x + slot.w - 5, slot.y + liftY + 13);
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`+${ing.bonus}`, slot.x + slot.w - 7, slot.y + liftY + 13);
           }
 
-          const iconSize = Math.min(slot.w * 0.5, slot.h * 0.44, 34);
-          drawPixelIngredientIcon(ing.id, slot.x + slot.w / 2, slot.y + liftY + slot.h * 0.48, iconSize);
+          const iconSize = Math.min(slot.w * 0.56, slot.h * 0.50, 48);
+          drawPixelIngredientIcon(ing.id, slot.x + slot.w / 2, slot.y + liftY + slot.h * 0.44, iconSize);
 
           ctx.fillStyle = '#3d2110';
-          ctx.font = `bold ${slot.w < 68 ? 10 : 12}px "Galmuri11", sans-serif`;
+          ctx.font = `bold ${slot.w < 78 ? 12 : 15}px "Galmuri11", sans-serif`;
           ctx.textAlign = 'center';
-          ctx.fillText(ing.short, slot.x + slot.w / 2, slot.y + liftY + slot.h - 9);
+          ctx.textBaseline = 'middle';
+          ctx.fillText(ing.short, slot.x + slot.w / 2, slot.y + liftY + slot.h - 15);
         });
       }
 
@@ -3144,7 +3190,7 @@
       function hitServeBtn(x, y) {
         for (let i = 0; i < state.layout.pots.length; i++) {
           const b = state.layout.pots[i].serveBtn;
-          if (b && x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 4 && y <= b.y + b.h + 4) {
+          if (b && x >= b.x - 10 && x <= b.x + b.w + 10 && y >= b.y - 8 && y <= b.y + b.h + 10) {
             return i;
           }
         }
@@ -3156,10 +3202,12 @@
         SoundFX.init();
         const pt = getCanvasPoint(e);
 
-        // 1. Direct [서빙] button works anytime—even while an ingredient is selected!
+        // 1. Large [서빙하기] or [냄비 교체] button works anytime—even while an ingredient is selected!
         const serveIdx = hitServeBtn(pt.x, pt.y);
         if (serveIdx !== -1) {
-          servePot(serveIdx);
+          const b = state.layout.pots[serveIdx].serveBtn;
+          if (b && b.isDiscard) discardBurntPot(serveIdx);
+          else servePot(serveIdx);
           return;
         }
 
@@ -3201,7 +3249,7 @@
         const pt = getCanvasPoint(e);
         state.drag.x = pt.x;
         state.drag.y = pt.y;
-        if (Math.hypot(pt.x - state.drag.startX, pt.y - state.drag.startY) > 10) {
+        if (Math.hypot(pt.x - state.drag.startX, pt.y - state.drag.startY) > 18) {
           state.drag.moved = true;
         }
       });
@@ -3227,7 +3275,7 @@
         } else if (drag.type === 'pot') {
           if (drag.moved) {
             // Dragging a pot to the wooden ledge ALWAYS serves it, even with an ingredient selected!
-            if (hitLedge(pt.x, pt.y) || pt.y < state.layout.pots[drag.potIndex].y - state.layout.pots[drag.potIndex].h * 0.45) {
+            if (hitLedge(pt.x, pt.y) || (drag.startY - pt.y) > 36 || pt.y < state.layout.pots[drag.potIndex].y - state.layout.pots[drag.potIndex].h * 0.35) {
               servePot(drag.potIndex);
             }
           } else {
@@ -3421,6 +3469,7 @@
       window.addEventListener('pointerdown', unlockAudioImmediately, { once: true });
       window.addEventListener('touchstart', unlockAudioImmediately, { once: true, passive: true });
       window.addEventListener('touchend', unlockAudioImmediately, { once: true, passive: true });
+      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && SoundFX.ctx && SoundFX.ctx.state === 'suspended') {
           SoundFX.ctx.resume().catch(() => {});
@@ -3444,10 +3493,9 @@
       };
     })();
   </script>
-
-  <div id="ios-rotate-tip" role="status" aria-live="polite">
-    <span>📱 가로 모드로 돌리면 화구와 특별 주문이 더 크게 보여요!</span>
-    <button type="button" onclick="document.getElementById('ios-rotate-tip').classList.add('dismissed')">닫기</button>
+  <div id="ipad-rotate-tip" role="status" aria-live="polite">
+    <span>📱 아이패드를 가로 모드로 돌리면 화구와 서빙 버튼이 훨씬 크게 보여요!</span>
+    <button type="button" onclick="document.getElementById('ipad-rotate-tip').classList.add('dismissed')">닫기</button>
   </div>
 </body>
 </html>

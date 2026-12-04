@@ -1,7 +1,7 @@
 {
-  "name": "보글보글 라면가게",
+  "name": "보글보글 라면가게 (iPad 터치 에디션)",
   "short_name": "보글보글 라면",
-  "description": "16-Bit 도트 오픈키친 라면 타이쿤 게임",
+  "description": "16-Bit 도트 오픈키친 라면 타이쿤 — 아이패드 터치 최적화 버전",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "landscape",

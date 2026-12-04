@@ -336,7 +336,7 @@
                 1회차 도전
               </div>
               <div class="absolute bottom-2 right-2 px-1.5 py-0.5 bg-[#1c0c04]/85 border border-amber-300/80 text-amber-200 text-[11px] font-bold">
-                iPad v1.8
+                iPad v1.9
               </div>
             </div>
             <div class="text-center">
@@ -1562,10 +1562,13 @@
               <div class="text-2xl shrink-0 ${done ? '' : 'grayscale opacity-60'}">${ach.emoji}</div>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs sm:text-sm font-bold ${done ? 'text-orange-900' : 'text-stone-600'} flex items-center gap-1 flex-wrap">${ach.title} <span class="px-1 py-0.5 text-[9px] font-bold ${ach.tier === '초급' ? 'bg-sky-100 text-sky-800 border border-sky-300' : ach.tier === '중급' ? 'bg-amber-200 text-amber-900 border border-amber-400' : 'bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-300'}">${ach.tier}</span></span>
+                  <span class="text-xs sm:text-sm font-bold ${done ? 'text-orange-900' : 'text-stone-600'} truncate">${ach.title}</span>
                   <span class="px-1.5 py-0.5 text-[10px] font-bold shrink-0 ${done ? 'bg-emerald-600 text-white' : 'bg-stone-300 text-stone-700'}">${done ? '달성' : '미달성'}</span>
                 </div>
-                <p class="text-[11px] ${done ? 'text-amber-900' : 'text-stone-500'} mt-0.5 leading-snug">${ach.desc}</p>
+                <div class="mt-0.5">
+                  <span class="inline-block px-1.5 py-0.5 text-[10px] font-bold ${ach.tier === '초급' ? 'bg-sky-100 text-sky-800 border border-sky-300' : ach.tier === '중급' ? 'bg-amber-200 text-amber-900 border border-amber-400' : 'bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-300'}">난이도 · ${ach.tier}</span>
+                </div>
+                <p class="text-[11px] ${done ? 'text-amber-900' : 'text-stone-500'} mt-1 leading-snug">${ach.desc}</p>
               </div>
             `;
             achWrap.appendChild(card);

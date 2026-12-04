@@ -186,33 +186,54 @@
     }
 
     .modal-backdrop {
-      position: absolute;
+      position: fixed;
       inset: 0;
-      background: rgba(16, 8, 4, 0.78);
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background: rgba(16, 8, 4, 0.80);
       backdrop-filter: blur(3px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 12px;
-      z-index: 30;
+      padding:
+        max(10px, env(safe-area-inset-top, 0px))
+        max(12px, env(safe-area-inset-right, 0px))
+        max(10px, env(safe-area-inset-bottom, 0px))
+        max(12px, env(safe-area-inset-left, 0px));
+      z-index: 60;
+      overflow: hidden;
     }
 
     .modal-card {
-      max-width: 560px;
+      max-width: 580px;
       width: 100%;
-      max-height: 94vh;
+      max-height: 100%;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       padding: 12px 16px;
+      transform-origin: center center;
+      will-change: transform;
     }
 
     .story-banner-img {
       width: 100%;
-      height: 168px;
+      height: clamp(104px, 21dvh, 168px);
       object-fit: cover;
       object-position: center 45%;
       border: 3px solid #3d2110;
       box-shadow: 0 4px 0 #3d2110;
       image-rendering: pixelated;
+    }
+
+    @media (orientation: landscape) and (max-height: 860px) {
+      .modal-card {
+        max-width: 650px;
+        padding: 10px 16px;
+      }
+      .story-banner-img {
+        height: clamp(92px, 18dvh, 140px);
+      }
     }
 
     input[type="range"].pixel-slider {
@@ -3352,6 +3373,8 @@
         state.targetGoal = Math.max(getMinAllowedGoal(), parseInt(goalSlider.value, 10) || getMinAllowedGoal());
         refreshStartScreen();
         updateHUD();
+        fitVisibleModals();
+        setTimeout(fitVisibleModals, 180);
       });
 
       document.getElementById('btn-goal-minus').addEventListener('click', () => {
@@ -3458,9 +3481,75 @@
         state.rafId = requestAnimationFrame(loop);
       }
 
-      window.addEventListener('resize', () => {
-        computeLayout();
-        render();
+      function fitVisibleModals() {
+        const backdrops = document.querySelectorAll('.modal-backdrop:not(.hidden)');
+        backdrops.forEach((bd) => {
+          const card = bd.querySelector('.modal-card');
+          if (!card) return;
+          // Reset transform & maxHeight to measure natural content height accurately
+          card.style.transform = '';
+          card.style.maxHeight = 'none';
+          card.style.overflowY = 'visible';
+
+          const style = window.getComputedStyle(bd);
+          const padY = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+          const padX = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+          const availH = Math.max(240, bd.clientHeight - padY - 6);
+          const availW = Math.max(260, bd.clientWidth - padX - 6);
+
+          const natH = card.scrollHeight;
+          const natW = card.scrollWidth;
+
+          if (natH > availH || natW > availW) {
+            const rawScale = Math.min(availH / natH, availW / natW, 1);
+            if (rawScale >= 0.66) {
+              // Auto-scale cleanly so the entire modal fits with zero clipping and zero scrolling
+              card.style.transform = `scale(${rawScale.toFixed(4)})`;
+              card.style.maxHeight = 'none';
+              card.style.overflowY = 'visible';
+            } else {
+              // Very tiny viewport fallback: apply readable minimum scale + inner touch scroll
+              card.style.transform = '';
+              card.style.maxHeight = `${availH}px`;
+              card.style.overflowY = 'auto';
+            }
+          } else {
+            card.style.transform = '';
+            card.style.maxHeight = `${availH}px`;
+            card.style.overflowY = 'auto';
+          }
+        });
+      }
+
+      let resizeRaf = null;
+      function handleViewportChange() {
+        if (resizeRaf) cancelAnimationFrame(resizeRaf);
+        resizeRaf = requestAnimationFrame(() => {
+          computeLayout();
+          render();
+          fitVisibleModals();
+        });
+      }
+
+      window.addEventListener('resize', handleViewportChange);
+      window.addEventListener('orientationchange', () => {
+        handleViewportChange();
+        setTimeout(handleViewportChange, 120);
+        setTimeout(handleViewportChange, 340);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', handleViewportChange);
+      }
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => handleViewportChange());
+        ro.observe(wrap);
+      }
+      // Automatically refit any modal the instant it becomes visible or its inner content updates
+      const modalObserver = new MutationObserver(() => {
+        requestAnimationFrame(fitVisibleModals);
+      });
+      document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+        modalObserver.observe(bd, { attributes: true, attributeFilter: ['class'], subtree: true, childList: true });
       });
 
       function unlockAudioImmediately() {

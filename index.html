@@ -267,8 +267,8 @@
 <body class="pixel-font">
   <div id="game-shell">
     <!-- Top Retro Pixel HUD -->
-    <header class="shrink-0 bg-[#321508] text-amber-50 px-2.5 py-2 border-b-4 border-[#140702] shadow-md">
-      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+    <header class="shrink-0 h-[56px] bg-[#321508] text-amber-50 px-2.5 border-b-4 border-[#140702] shadow-md flex items-center overflow-hidden">
+      <div class="w-full max-w-6xl mx-auto flex flex-nowrap items-center justify-between gap-2 overflow-hidden">
         <div class="flex items-center gap-2">
           <span id="hud-day-badge" class="px-2 py-0.5 bg-orange-600 border-2 border-amber-200 text-white text-xs sm:text-sm font-bold">DAY 1/3</span>
           <h1 class="text-sm sm:text-lg font-bold text-amber-200 leading-none">보글보글 라면가게</h1>
@@ -311,7 +311,7 @@
     </main>
 
     <!-- Bottom Fast-Control Status Bar -->
-    <footer class="shrink-0 bg-[#220e05] text-amber-100 px-3 py-2 border-t-4 border-[#120702] flex items-center justify-between gap-2 text-xs sm:text-sm">
+    <footer class="shrink-0 h-[44px] bg-[#220e05] text-amber-100 px-3 border-t-4 border-[#120702] flex items-center justify-between gap-2 text-xs sm:text-sm overflow-hidden">
       <div id="status-tip" class="truncate">👆 빈 화구 탭(냄비 올리기) · 재료 탭 후 냄비 연속 탭 · [서빙하기] 또는 위로 스와이프!</div>
       <div class="shrink-0 flex items-center gap-2">
         <span id="selected-badge" class="px-2.5 py-1 bg-purple-900 border border-purple-400 text-purple-100 font-bold">👆 터치 서빙 대기</span>
@@ -1470,16 +1470,10 @@
         const stageAvailH = Math.max(260, h - ingBarH - 4);
         const sceneAspect = 1376 / 768;
 
-        let sceneW = w;
-        let sceneH = w / sceneAspect;
-        if (sceneH > stageAvailH * 1.02) {
-          sceneH = stageAvailH * 1.01;
-          sceneW = sceneH * sceneAspect;
-          if (sceneW < w && w / sceneAspect <= stageAvailH * 1.10) {
-            sceneW = w;
-            sceneH = w / sceneAspect;
-          }
-        }
+        // Smooth, continuous 16:9 fit with ZERO discontinuous cliff jumps at any screen ratio
+        const fitScale = Math.min(w / 1376, stageAvailH / 768);
+        const sceneW = 1376 * fitScale;
+        const sceneH = 768 * fitScale;
         const sceneX = (w - sceneW) / 2;
         const sceneY = Math.max(0, (stageAvailH - sceneH) * 0.35);
         state.layout.scene = { x: sceneX, y: sceneY, w: sceneW, h: sceneH };
@@ -1760,6 +1754,8 @@
         };
 
         overlayDayIntro.classList.add('hidden');
+        window.scrollTo(0, 0);
+        syncViewportDimensions();
         statusTip.textContent = '👆 빈 화구 탭(냄비 올리기) · 재료 탭 후 냄비 연속 탭 · [서빙하기] 또는 위로 스와이프!';
         computeLayout();
         updateHUD();
@@ -3184,7 +3180,9 @@
         if (!state.drag.active) return;
         ctx.save();
         if (state.drag.type === 'ingredient') {
-          drawPixelIngredientIcon(state.drag.id, state.drag.x, state.drag.y, 44);
+          if (state.drag.moved && (state.drag.startY - state.drag.y) > 28) {
+            drawPixelIngredientIcon(state.drag.id, state.drag.x, state.drag.y, 48);
+          }
         } else if (state.drag.type === 'pot') {
           const pot = state.pots[state.drag.potIndex];
           const p = state.layout.pots[state.drag.potIndex];
@@ -3228,10 +3226,13 @@
         return null;
       }
 
-      function hitPot(x, y) {
+      function hitPot(x, y, generous = false) {
+        const px = generous ? 0.62 : 0.56;
+        const pt = generous ? 0.80 : 0.76;
+        const pb = generous ? 0.48 : 0.42;
         for (let i = 0; i < state.layout.pots.length; i++) {
           const p = state.layout.pots[i];
-          if (x >= p.x - p.w * 0.52 && x <= p.x + p.w * 0.52 && y >= p.y - p.h * 0.6 && y <= p.y + p.h * 0.5) {
+          if (x >= p.x - p.w * px && x <= p.x + p.w * px && y >= p.y - p.h * pt && y <= p.y + p.h * pb) {
             return i;
           }
         }
@@ -3286,9 +3287,11 @@
           return;
         }
 
-        // 2. Ingredient tray selection / drag
+        // 2. Ingredient tray selection: IMMEDIATELY select on pointerdown so slight finger slide NEVER cancels selection!
         const ingId = hitIngredient(pt.x, pt.y);
         if (ingId) {
+          state.selectedTool = { type: 'ingredient', id: ingId };
+          updateHUD();
           state.drag = { active: true, type: 'ingredient', id: ingId, potIndex: -1, x: pt.x, y: pt.y, startX: pt.x, startY: pt.y, moved: false };
           canvas.setPointerCapture(e.pointerId);
           return;
@@ -3347,17 +3350,11 @@
         state.drag.active = false;
 
         if (drag.type === 'ingredient') {
-          const potIdx = hitPot(pt.x, pt.y);
+          const potIdx = hitPot(pt.x, pt.y, true);
           if (potIdx !== -1) {
             addIngredientToPot(drag.id, potIdx);
-          } else if (!drag.moved) {
-            if (state.selectedTool && state.selectedTool.type === 'ingredient' && state.selectedTool.id === drag.id) {
-              state.selectedTool = null;
-            } else {
-              state.selectedTool = { type: 'ingredient', id: drag.id };
-            }
-            updateHUD();
           }
+          // Even if the finger slid slightly outside a pot, keep drag.id selected (already set on pointerdown)
         } else if (drag.type === 'pot') {
           // Deliberate upward drag onto ledge serves a ready pot (requires clear upward motion > 75px)
           if (drag.moved && (hitLedge(pt.x, pt.y) || (drag.startY - pt.y) > 75)) {
@@ -3537,9 +3534,16 @@
         state.rafId = requestAnimationFrame(loop);
       }
 
+      function getTrueViewportSize() {
+        // Always use the full layout viewport (window.innerWidth / innerHeight) so transient iPadOS
+        // visualViewport zoom/scale glitches can NEVER shrink the game screen!
+        const vw = Math.max(320, Math.floor(window.innerWidth || document.documentElement.clientWidth));
+        const vh = Math.max(320, Math.floor(window.innerHeight || document.documentElement.clientHeight));
+        return { vw, vh };
+      }
+
       function syncViewportDimensions() {
-        const vw = Math.floor(window.visualViewport ? window.visualViewport.width : window.innerWidth);
-        const vh = Math.floor(window.visualViewport ? window.visualViewport.height : window.innerHeight);
+        const { vw, vh } = getTrueViewportSize();
         const shell = document.getElementById('game-shell');
         if (shell) {
           shell.style.width = `${vw}px`;
@@ -3553,8 +3557,9 @@
       }
 
       function fitVisibleModals() {
-        const { vw, vh } = syncViewportDimensions();
         const backdrops = document.querySelectorAll('.modal-backdrop:not(.hidden)');
+        if (backdrops.length === 0) return;
+        const { vw, vh } = syncViewportDimensions();
         backdrops.forEach((bd) => {
           const card = bd.querySelector('.modal-card');
           if (!card) return;
@@ -3602,7 +3607,7 @@
         });
       }
 
-      window.addEventListener('resize', handleViewportChange);
+      window.addEventListener('resize', handleRealResize);
       window.addEventListener('orientationchange', () => {
         window.scrollTo(0, 0);
         handleViewportChange();
@@ -3610,12 +3615,24 @@
         setTimeout(() => { window.scrollTo(0, 0); handleViewportChange(); }, 300);
         setTimeout(() => { window.scrollTo(0, 0); handleViewportChange(); }, 600);
       });
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', handleViewportChange);
-      }
-      if (typeof ResizeObserver !== 'undefined') {
-        const ro = new ResizeObserver(() => handleViewportChange());
-        ro.observe(wrap);
+      // Prevent accidental iPadOS double-tap zoom on rapid taps between modal buttons & gameplay
+      let lastTouchEndTs = 0;
+      document.addEventListener('touchend', (e) => {
+        const now = performance.now();
+        if (now - lastTouchEndTs < 300 && e.target && e.target.tagName !== 'INPUT') {
+          e.preventDefault();
+        }
+        lastTouchEndTs = now;
+      }, { passive: false });
+      // Track last real window size so minor inner DOM updates during gameplay NEVER shift/shrink the canvas
+      let lastWinW = 0;
+      let lastWinH = 0;
+      function handleRealResize() {
+        const { vw, vh } = getTrueViewportSize();
+        if (vw === lastWinW && vh === lastWinH) return;
+        lastWinW = vw;
+        lastWinH = vh;
+        handleViewportChange();
       }
       // Automatically refit any modal the instant it becomes visible or its inner content updates
       const modalObserver = new MutationObserver(() => {
